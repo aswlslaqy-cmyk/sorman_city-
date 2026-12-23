@@ -94,3 +94,23 @@ const observer = new IntersectionObserver((entries) => {
   });
 });
 document.querySelectorAll(".card").forEach((card) => observer.observe(card));
+(() => {
+  const extra = document.createElement("section");
+  extra.className = "block";
+  extra.innerHTML =
+    '<h2>خريطة صرمان</h2>' +
+    '<iframe title="خريطة صرمان" style="width:100%; height:350px; border:0; border-radius:14px;" loading="lazy" ' +
+    'src="https://www.openstreetmap.org/export/embed.html?bbox=12.52,32.72,12.62,32.79&layer=mapnik&marker=32.7567,12.5717"></iframe>' +
+    '<h2>الطقس الآن</h2><p id="weather">جاري التحميل...</p>';
+  document.querySelector("footer").before(extra);
+
+  const weather = document.getElementById("weather");
+  fetch("https://api.open-meteo.com/v1/forecast?latitude=32.7567&longitude=12.5717&current=temperature_2m,wind_speed_10m")
+    .then((res) => res.json())
+    .then((data) => {
+      weather.textContent = "درجة الحرارة: " + data.current.temperature_2m + " °م، سرعة الرياح: " + data.current.wind_speed_10m + " كم/س";
+    })
+    .catch(() => {
+      weather.textContent = "تعذر تحميل الطقس، تأكدي من الإنترنت.";
+    });
+})();
