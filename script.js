@@ -61,3 +61,36 @@ lightbox.addEventListener("click", () => { lightbox.hidden = true; });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") lightbox.hidden = true;
 });
+document.querySelectorAll(".card img").forEach((img) => {
+  img.style.height = "auto";
+  img.style.cursor = "zoom-in";
+  img.addEventListener("click", () => {
+    document.getElementById("bigImg").src = img.src;
+    document.getElementById("lightbox").hidden = false;
+  });
+});
+const topBtn = document.createElement("button");
+topBtn.textContent = "↑";
+topBtn.setAttribute("aria-label", "العودة للأعلى");
+topBtn.style.cssText = "position:fixed; bottom:20px; left:20px; width:48px; height:48px; border:none; border-radius:50%; background:#7c3aed; color:#fff; font-size:24px; cursor:pointer; z-index:5; display:none;";
+document.body.appendChild(topBtn);
+
+window.addEventListener("scroll", () => {
+  topBtn.style.display = window.scrollY > 300 ? "block" : "none";
+});
+
+topBtn.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.animate(
+        [{ opacity: 0, transform: "translateY(30px)" }, { opacity: 1, transform: "none" }],
+        { duration: 600, easing: "ease-out" }
+      );
+      observer.unobserve(entry.target);
+    }
+  });
+});
+document.querySelectorAll(".card").forEach((card) => observer.observe(card));
